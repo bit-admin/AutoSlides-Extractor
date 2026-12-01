@@ -38,6 +38,7 @@
 - [Slides Review](#slides-review)
 - [Slides Export](#slides-export)
 - [Command Line Guide](#command-line-guide)
+- [AI Agent Skill](#ai-agent-skill)
 - [Output Files And Metadata](#output-files-and-metadata)
 - [How It Works](#how-it-works)
 - [Build From Source](#build-from-source)
@@ -754,12 +755,12 @@ Common events:
 | `--video-audio-bitrate` | int | Bitrate in kbps: AAC `16` to `320` (default `48`), Opus `6` to `256` (default `16`). AAC/Opus only. |
 | `--video-audio-channels` | int | `1` (mono) or `2` (stereo). Default `1`. AAC/Opus only. |
 | `--video-audio-rate` | int | AAC sample rate in Hz, `8000` to `48000`; `0` = source rate (at most 48000). Default `0`. AAC only. |
-
-The `--pdf-*` and `--video-*` defaults are the Slides Export defaults. Export settings are not saved between runs.
 | `--compatible` | flag | Electron-compatible mode (PNG slides, no `screen_` prefix, skips post-processing). |
 | `--json` | flag | Emit JSON Lines events and suppress the progress bar. |
 | `--help` | flag | Print help. |
 | `--version` | flag | Print version. |
+
+The `--pdf-*` and `--video-*` defaults are the Slides Export defaults. Export settings are not saved between runs.
 
 Boolean values accept `true`, `false`, `1`, `0`, `yes`, `no`, `on`, and `off`.
 
@@ -776,6 +777,39 @@ Boolean values accept `true`, `false`, `1`, `0`, `yes`, `no`, `on`, and `off`.
 | `7` | PDF export failed. |
 | `130` | Cancelled by SIGINT, usually Ctrl-C. |
 | `143` | Cancelled by SIGTERM. |
+
+## AI Agent Skill
+
+The repository ships an [agent skill](skills/autoslides-extractor/SKILL.md) that teaches AI coding agents (Claude Code, Codex and other agents that load `SKILL.md` skills) how to find the CLI, pick the right flags for a request such as "turn this lecture into a PDF", run it with `--json`, and report the result.
+
+Install the app and the CLI wrapper first (see [Install The Wrapper](#install-the-wrapper)), then copy this prompt into your agent:
+
+```text
+Install the AutoSlides Extractor agent skill for me.
+1. Create a folder named "autoslides-extractor" in your user-level skills directory
+   (Claude Code: ~/.claude/skills/, Codex: ~/.codex/skills/; for any other agent,
+   use the directory it loads skills from).
+2. Download these two files into it, keeping the folder structure:
+   https://raw.githubusercontent.com/bit-admin/AutoSlides-Extractor/main/skills/autoslides-extractor/SKILL.md
+   https://raw.githubusercontent.com/bit-admin/AutoSlides-Extractor/main/skills/autoslides-extractor/references/cli-reference.md
+   -> autoslides-extractor/SKILL.md and autoslides-extractor/references/cli-reference.md
+3. Check that the CLI works by running `SlidesExtractor --version` (Windows:
+   `SlidesExtractor.bat --version`). If it is not found, look for the app
+   executable as described in SKILL.md and tell me what you found.
+4. Tell me where the skill was installed and whether I need to restart you to load it.
+```
+
+Or install it by hand (macOS / Linux, Claude Code path shown):
+
+```bash
+dir=~/.claude/skills/autoslides-extractor
+base=https://raw.githubusercontent.com/bit-admin/AutoSlides-Extractor/main/skills/autoslides-extractor
+mkdir -p "$dir/references"
+curl -fsSL "$base/SKILL.md" -o "$dir/SKILL.md"
+curl -fsSL "$base/references/cli-reference.md" -o "$dir/references/cli-reference.md"
+```
+
+Afterwards, ask the agent things like "extract the slides from ~/Lectures/week3.mp4 and make a PDF" or "turn every video in this folder into a slides video with Opus audio".
 
 ## Output Files And Metadata
 

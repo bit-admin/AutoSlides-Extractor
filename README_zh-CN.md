@@ -38,6 +38,7 @@
 - [Slides Review 幻灯片复核](#slides-review-幻灯片复核)
 - [Slides Export PDF 导出](#slides-export-pdf-导出)
 - [命令行指南](#命令行指南)
+- [AI Agent 技能](#ai-agent-技能)
 - [输出文件与元数据](#输出文件与元数据)
 - [工作原理](#工作原理)
 - [从源码构建](#从源码构建)
@@ -754,12 +755,12 @@ JSON 模式每行输出一个紧凑 JSON 对象，适合 `child_process.spawn`�
 | `--video-audio-bitrate` | int | 码率（kbps）：AAC `16` 到 `320`（默认 `48`），Opus `6` 到 `256`（默认 `16`）。仅用于 AAC/Opus。 |
 | `--video-audio-channels` | int | `1`（单声道）或 `2`（立体声）。默认 `1`。仅用于 AAC/Opus。 |
 | `--video-audio-rate` | int | AAC 采样率（Hz），`8000` 到 `48000`；`0` 表示源采样率（最高 48000）。默认 `0`。仅用于 AAC。 |
-
-`--pdf-*` 与 `--video-*` 的默认值与 Slides Export 默认设置相同。导出设置不会在多次运行之间保存。
 | `--compatible` | flag | Electron 兼容模式（输出 PNG 幻灯片，去除 `screen_` 前缀，跳过后处理）。 |
 | `--json` | flag | 输出 JSON Lines 并关闭文本进度条。 |
 | `--help` | flag | 打印帮助。 |
 | `--version` | flag | 打印版本。 |
+
+`--pdf-*` 与 `--video-*` 的默认值与 Slides Export 默认设置相同。导出设置不会在多次运行之间保存。
 
 布尔值支持 `true`、`false`、`1`、`0`、`yes`、`no`、`on` 和 `off`。
 
@@ -776,6 +777,38 @@ JSON 模式每行输出一个紧凑 JSON 对象，适合 `child_process.spawn`�
 | `7` | PDF 导出失败。 |
 | `130` | 被 SIGINT 取消，通常是 Ctrl-C。 |
 | `143` | 被 SIGTERM 取消。 |
+
+## AI Agent 技能
+
+仓库附带一个 [agent skill](skills/autoslides-extractor/SKILL.md)，用于让 AI 编程助手（Claude Code、Codex 以及其他支持 `SKILL.md` 技能的 agent）知道如何找到 CLI、根据“把这节课转成 PDF”之类的请求选择参数、以 `--json` 运行并汇报结果。
+
+请先安装应用和 CLI wrapper（见 [安装 wrapper](#安装-wrapper)），然后把下面的提示词复制给你的 agent：
+
+```text
+请帮我安装 AutoSlides Extractor 的 agent skill。
+1. 在你的用户级技能目录中创建名为 "autoslides-extractor" 的文件夹
+   （Claude Code：~/.claude/skills/，Codex：~/.codex/skills/；其他 agent
+   请使用它加载技能的目录）。
+2. 把下面两个文件下载到该文件夹中，并保持目录结构：
+   https://raw.githubusercontent.com/bit-admin/AutoSlides-Extractor/main/skills/autoslides-extractor/SKILL.md
+   https://raw.githubusercontent.com/bit-admin/AutoSlides-Extractor/main/skills/autoslides-extractor/references/cli-reference.md
+   -> autoslides-extractor/SKILL.md 和 autoslides-extractor/references/cli-reference.md
+3. 运行 `SlidesExtractor --version`（Windows：`SlidesExtractor.bat --version`）
+   确认 CLI 可用。如果找不到，请按 SKILL.md 中的说明查找应用可执行文件，并告诉我结果。
+4. 告诉我技能安装在哪里，以及是否需要重启你才能加载它。
+```
+
+也可以手动安装（macOS / Linux，以 Claude Code 路径为例）：
+
+```bash
+dir=~/.claude/skills/autoslides-extractor
+base=https://raw.githubusercontent.com/bit-admin/AutoSlides-Extractor/main/skills/autoslides-extractor
+mkdir -p "$dir/references"
+curl -fsSL "$base/SKILL.md" -o "$dir/SKILL.md"
+curl -fsSL "$base/references/cli-reference.md" -o "$dir/references/cli-reference.md"
+```
+
+安装后可以直接对 agent 说：“把 ~/Lectures/week3.mp4 的幻灯片提取出来并生成 PDF”，或“把这个文件夹里的每个视频都转成带 Opus 音频的幻灯片视频”。
 
 ## 输出文件与元数据
 

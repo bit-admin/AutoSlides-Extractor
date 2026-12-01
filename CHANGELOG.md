@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Agent skill for the CLI**: `skills/autoslides-extractor/` (`SKILL.md` + `references/cli-reference.md`) teaches AI coding agents to locate `SlidesExtractor`, choose phase/export flags, run with `--json` and report results. The READMEs gain an **AI Agent Skill** section with a copy-paste install prompt.
+
+### Fixed
+
+- README: the CLI options table was split in two by the export-defaults note.
+
 ---
 
 ## [2.2.0] - 2026-11-27
